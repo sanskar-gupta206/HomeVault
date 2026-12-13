@@ -459,7 +459,9 @@
                 <button id="image-modal-prev" onclick="navigateImageModal(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all z-10">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
                 </button>
-                <img id="image-modal-src" src="" alt="Full view" referrerpolicy="no-referrer" class="max-w-full max-h-[68vh] rounded-xl object-contain shadow-sm">
+                <a id="image-modal-img-link" href="#" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution file in Google Drive" class="flex items-center justify-center">
+                    <img id="image-modal-src" src="" alt="Full view" referrerpolicy="no-referrer" class="max-w-full max-h-[68vh] rounded-xl object-contain shadow-sm cursor-zoom-in">
+                </a>
                 <iframe id="image-modal-pdf" src="" title="PDF Preview" class="hidden w-full h-[68vh] rounded-xl border border-slate-200 bg-white shadow-sm"></iframe>
                 <button id="image-modal-next" onclick="navigateImageModal(1)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all z-10">
                     <i data-lucide="chevron-right" class="w-5 h-5"></i>
@@ -1805,6 +1807,7 @@ Return strictly valid JSON:
             const total = galleryModalImages.length;
             const currentSrc = galleryModalImages[galleryModalIndex];
             const imgEl = document.getElementById('image-modal-src');
+            const imgLinkEl = document.getElementById('image-modal-img-link');
             const pdfEl = document.getElementById('image-modal-pdf');
             const driveLinkEl = document.getElementById('image-modal-drive-link');
             const directDriveUrl = getDirectDriveOpenUrl(currentSrc);
@@ -1812,9 +1815,13 @@ Return strictly valid JSON:
             if (directDriveUrl) {
                 driveLinkEl.href = directDriveUrl;
                 driveLinkEl.classList.remove('hidden');
+                imgLinkEl.href = directDriveUrl;
+                imgLinkEl.style.pointerEvents = 'auto';
             } else {
                 driveLinkEl.classList.add('hidden');
                 driveLinkEl.href = '#';
+                imgLinkEl.removeAttribute('href');
+                imgLinkEl.style.pointerEvents = 'none';
             }
 
             if (isPdfAttachment(currentSrc)) {
