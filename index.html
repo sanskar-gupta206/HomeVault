@@ -3,76 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HomeVault — AI Home Memory & Warranty Organizer</title>
+    <title>HomeVault — Smart Home Warranties, Bills & AI Memory</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
         }
-        /* Custom scrollbar for clean UI */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        .pulse-ring {
-            animation: pulse-ring 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
         @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.2); opacity: 0; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            animation: pulse-ring 1.5s infinite;
+            z-index: 0;
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Top Navigation Header -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
             <!-- Brand Logo -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
                     <i data-lucide="home" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <h1 class="font-bold text-lg tracking-tight text-slate-900 leading-none">HomeVault</h1>
-                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block">AI Memory & Warranty Tracker</p>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5 hidden sm:block">Home Memory & Warranty Hub</p>
                 </div>
             </div>
 
-            <!-- Navigation Tabs -->
+            <!-- Main Mode Switcher & Cloud Sync -->
             <div class="flex items-center gap-2">
-                <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
-                    <button onclick="switchTab('memory')" id="tab-memory" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                <nav class="flex bg-slate-100 p-1 rounded-2xl border border-slate-200/60">
+                    <button id="tab-btn-memory" onclick="switchTab('memory')" class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-xs">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span>AI Memory</span>
                     </button>
-                    <button onclick="switchTab('warranties')" id="tab-warranties" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <button id="tab-btn-warranty" onclick="switchTab('warranty')" class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
                         <span>Warranties & Bills</span>
                     </button>
                 </nav>
 
-                <!-- Cloud Sync & Settings Button -->
-                <button onclick="openSettingsModal()" title="Google Drive Sync & API Settings" class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition-colors flex items-center gap-1.5">
-                    <i data-lucide="cloud" class="w-4 h-4"></i>
-                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <!-- Cloud Sync Button -->
+                <button onclick="openCloudSettingsModal()" title="Google Sheets & Drive Sync Settings" class="relative flex items-center gap-1.5 px-3 py-2 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-2xs shrink-0">
+                    <i data-lucide="cloud" class="w-4 h-4 text-slate-500" id="cloud-status-icon"></i>
+                    <span class="hidden md:inline" id="cloud-status-label">Local Only</span>
+                    <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
                 </button>
             </div>
         </div>
@@ -85,103 +84,99 @@
         <!-- SECTION 1: AI HOME MEMORY ASSISTANT        -->
         <!-- ========================================== -->
         <section id="section-memory" class="space-y-6">
-            <!-- AI Prompt Card -->
+            
+            <!-- AI Assistant Hero Card -->
             <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-start justify-between gap-4 mb-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-                            <span>Where did we keep it?</span>
-                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">AI Powered</span>
-                        </h2>
-                        <p class="text-sm text-slate-500 mt-0.5">Tell me where you're keeping something, or ask where you left it.</p>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 mb-2">
+                            <i data-lucide="brain" class="w-3.5 h-3.5"></i> AI Spatial Memory
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Where did we keep things?</h2>
+                        <p class="text-sm text-slate-500 mt-1">Tell me where you're putting something (with photos if you'd like), or ask where an item is.</p>
                     </div>
                 </div>
 
-                <!-- Input Box with Voice & Photo Attachment -->
-                <div class="relative bg-slate-50 rounded-2xl border border-slate-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all p-3">
-                    <textarea id="memory-input" rows="2" placeholder="Try: 'I am keeping the house keys in the TV cabinet' or 'Where are my house keys?'" 
-                        class="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base resize-none focus:outline-none"></textarea>
+                <!-- Conversational Input Box -->
+                <div class="bg-slate-50 rounded-2xl p-3 sm:p-4 border border-slate-200/90 focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all">
+                    <textarea id="memory-input" rows="2" placeholder="Try: 'I am keeping spare house keys in the TV cabinet' or 'Where are my house keys?'" class="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base resize-none focus:outline-none"></textarea>
                     
                     <!-- Pending Photo Preview in Memory Input -->
-                    <div id="memory-photo-preview-container" class="hidden mt-2 mb-2 relative inline-block">
-                        <img id="memory-photo-preview" src="" alt="Item location preview" class="h-20 w-20 object-cover rounded-xl border border-slate-300 shadow-xs">
-                        <button onclick="clearMemoryPhoto()" type="button" class="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-red-600 transition-colors shadow-sm">
-                            <i data-lucide="x" class="w-3 h-3"></i>
-                        </button>
+                    <div id="memory-photo-preview-container" class="hidden mt-2 mb-2 flex flex-wrap gap-2">
+                        <!-- Populated via JS with multiple thumbnails -->
                     </div>
 
                     <!-- Action Toolbar -->
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
                         <div class="flex items-center gap-1.5">
-                            <!-- Photo Upload Button -->
+                            <!-- Photo Upload Button (Multiple) -->
                             <label class="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition-colors">
                                 <i data-lucide="camera" class="w-4 h-4"></i>
-                                <span>Add Photo</span>
-                                <input type="file" id="memory-photo-input" accept="image/*" class="hidden" onchange="handleMemoryPhotoSelect(event)">
+                                <span>Add Photos</span>
+                                <input type="file" id="memory-photo-input" accept="image/*" multiple class="hidden" onchange="handleMemoryPhotoSelect(event)">
                             </label>
 
                             <!-- Voice Input Button -->
-                            <button type="button" id="voice-btn" onclick="toggleVoiceInput()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition-colors">
-                                <i data-lucide="mic" class="w-4 h-4"></i>
-                                <span id="voice-btn-label">Speak</span>
+                            <button type="button" id="voice-btn" onclick="toggleVoiceInput()" class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition-colors">
+                                <i data-lucide="mic" class="w-4 h-4 relative z-10"></i>
+                                <span id="voice-btn-text" class="relative z-10">Speak</span>
                             </button>
                         </div>
 
-                        <button type="button" id="memory-submit-btn" onclick="processMemoryPrompt()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer">
+                        <button type="button" id="memory-submit-btn" onclick="processMemoryPrompt()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-xs transition-all">
                             <span id="memory-submit-text">Ask / Save</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            <i data-lucide="send" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
 
                 <!-- Quick Example Chips -->
-                <div class="flex flex-wrap items-center gap-2 mt-3">
-                    <span class="text-xs text-slate-400 font-medium">Examples:</span>
-                    <button type="button" onclick="fillPrompt('I am keeping house keys in the TV cabinet')" class="text-xs bg-slate-100 hover:bg-slate-200/70 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">
-                        "Keeping house keys in TV cabinet"
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3">
+                    <span class="text-xs font-medium text-slate-400 shrink-0">Try saying:</span>
+                    <button onclick="fillMemoryPrompt('I am keeping house keys in the TV cabinet')" class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
+                        "I am keeping house keys in the TV cabinet"
                     </button>
-                    <button type="button" onclick="fillPrompt('Where are the house keys?')" class="text-xs bg-slate-100 hover:bg-slate-200/70 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">
-                        "Where are the house keys?"
+                    <button onclick="fillMemoryPrompt('Where are my house keys?')" class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
+                        "Where are my house keys?"
                     </button>
-                    <button type="button" onclick="fillPrompt('Do we have spare AA batteries?')" class="text-xs bg-slate-100 hover:bg-slate-200/70 text-slate-600 px-2.5 py-1 rounded-lg transition-colors">
+                    <button onclick="fillMemoryPrompt('Do we have spare AA batteries?')" class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-full transition-colors">
                         "Do we have spare AA batteries?"
                     </button>
                 </div>
 
                 <!-- AI Response Bubble -->
-                <div id="ai-response-box" class="hidden mt-5 bg-gradient-to-r from-indigo-50/90 to-violet-50/90 border border-indigo-100 rounded-2xl p-4 sm:p-5 transition-all">
-                    <div class="flex items-start gap-3.5">
+                <div id="ai-response-box" class="hidden mt-5 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-start gap-3">
                         <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
                             <i data-lucide="bot" class="w-4 h-4"></i>
                         </div>
                         <div class="flex-1 space-y-2">
                             <p id="ai-response-text" class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed"></p>
                             <div id="ai-response-photo-wrap" class="hidden pt-1">
-                                <p class="text-xs text-indigo-600 font-semibold mb-1.5">Saved photo from last time:</p>
-                                <img id="ai-response-photo" src="" onclick="openImageModal(this.src, 'Saved Item Location')" alt="Memory photo" class="h-32 sm:h-40 rounded-xl object-cover border border-indigo-200 cursor-pointer hover:opacity-95 shadow-xs">
+                                <p class="text-xs text-indigo-600 font-semibold mb-1.5">Saved photos from last time:</p>
+                                <div id="ai-response-photos-grid" class="flex flex-wrap gap-2"></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Saved Locations Directory -->
-            <div class="space-y-4">
+            <!-- Saved Item Locations Directory -->
+            <div class="space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
                         <span>Saved Item Locations</span>
                         <span id="memory-count" class="text-xs font-semibold bg-slate-200/80 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
                     </h3>
                     <div class="relative w-full sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="memory-search" oninput="renderMemories()" placeholder="Filter items or places..." 
-                            class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                        <input type="text" id="memory-search" oninput="renderMemories()" placeholder="Filter saved items..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-400">
                     </div>
                 </div>
 
-                <!-- Grid of Memory Cards -->
-                <div id="memory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Populated via JS -->
+                <!-- Memory Cards Grid -->
+                <div id="memory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated by JS -->
                 </div>
             </div>
         </section>
@@ -189,107 +184,109 @@
         <!-- ========================================== -->
         <!-- SECTION 2: WARRANTIES & BILLS VAULT        -->
         <!-- ========================================== -->
-        <section id="section-warranties" class="hidden space-y-6">
-            <!-- Header & Add Button -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+        <section id="section-warranty" class="hidden space-y-6">
+            
+            <!-- Header & Add Product CTA -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">Warranties, Invoices & Bills</h2>
-                    <p class="text-sm text-slate-500 mt-0.5">Track warranty start/end dates and store bills for out-of-warranty items too.</p>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-2">
+                        <i data-lucide="receipt" class="w-3.5 h-3.5"></i> Invoices & Coverage
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Home Warranties & Bills</h2>
+                    <p class="text-sm text-slate-500 mt-1">Track active warranties, expiring coverage, and store receipts for out-of-warranty items.</p>
                 </div>
-                <button onclick="openProductModal()" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-xs transition-all cursor-pointer shrink-0">
+                <button onclick="openProductModal()" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm px-5 py-3 rounded-2xl shadow-xs transition-all shrink-0">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Add Product / Bill</span>
                 </button>
             </div>
 
-            <!-- Filter Pills & Search -->
+            <!-- Summary Filter Pills -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="setWarrantyFilter('all')" id="filter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all">
-                        All Items
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setWarrantyFilter('all')" id="filter-all" class="filter-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors">
+                        All Items (<span id="count-all">0</span>)
                     </button>
-                    <button onclick="setWarrantyFilter('active')" id="filter-active" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
-                        In Warranty
+                    <button onclick="setWarrantyFilter('active')" id="filter-active" class="filter-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                        In Warranty (<span id="count-active">0</span>)
                     </button>
-                    <button onclick="setWarrantyFilter('expiring')" id="filter-expiring" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
-                        Expiring Soon
+                    <button onclick="setWarrantyFilter('expiring')" id="filter-expiring" class="filter-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                        Expiring Soon (<span id="count-expiring">0</span>)
                     </button>
-                    <button onclick="setWarrantyFilter('out')" id="filter-out" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
-                        Out of Warranty / Bills Only
+                    <button onclick="setWarrantyFilter('expired')" id="filter-expired" class="filter-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                        Out of Warranty / Bills Only (<span id="count-expired">0</span>)
                     </button>
                 </div>
 
                 <div class="relative w-full sm:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="warranty-search" oninput="renderWarranties()" placeholder="Search product or store..." 
-                        class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="warranty-search" oninput="renderWarranties()" placeholder="Search product or store..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-400">
                 </div>
             </div>
 
-            <!-- Products & Bills Grid -->
+            <!-- Warranty & Bills Cards Grid -->
             <div id="warranty-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Populated via JS -->
+                <!-- Populated by JS -->
             </div>
         </section>
 
     </main>
 
     <!-- ========================================== -->
-    <!-- MODAL 1: ADD / EDIT PRODUCT & INVOICE      -->
+    <!-- MODAL 1: ADD / EDIT PRODUCT OR BILL        -->
     <!-- ========================================== -->
     <div id="product-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 my-8">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-100 my-auto">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                <h3 class="text-lg font-bold text-slate-900">Add Product or Bill</h3>
-                <button onclick="closeProductModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
+                <h3 id="product-modal-title" class="text-lg font-bold text-slate-900">Add Product or Bill</h3>
+                <button onclick="closeProductModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form id="product-form" onsubmit="saveProduct(event)" class="mt-5 space-y-4">
-                <!-- Invoice Upload + AI Auto-Fill Banner -->
-                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4">
+            <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="prod-edit-id">
+
+                <!-- Invoice Upload + AI Scan Box (Multiple Files) -->
+                <div class="bg-indigo-50/60 border border-dashed border-indigo-300 rounded-2xl p-4">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
                                 <i data-lucide="file-text" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <p class="text-sm font-semibold text-slate-800">Upload Invoice / Receipt</p>
-                                <p class="text-xs text-slate-500">Attach bill photo or auto-fill details with AI</p>
+                                <p class="text-sm font-semibold text-slate-800">Upload Invoices / Receipts</p>
+                                <p class="text-xs text-slate-500">Attach one or more bill pages & auto-fill with AI</p>
                             </div>
                         </div>
-                        <label class="cursor-pointer bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition-colors">
-                            <span>Choose File</span>
-                            <input type="file" id="invoice-file-input" accept="image/*" class="hidden" onchange="handleInvoiceSelect(event)">
+                        <label class="cursor-pointer bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs transition-colors shrink-0">
+                            <span>Add Files</span>
+                            <input type="file" id="invoice-file-input" accept="image/*,application/pdf,.pdf" multiple class="hidden" onchange="handleInvoiceSelect(event)">
                         </label>
                     </div>
 
                     <!-- Invoice Preview & AI Extract Button -->
-                    <div id="invoice-preview-box" class="hidden mt-3 pt-3 border-t border-indigo-100 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <img id="invoice-preview-img" src="" class="w-14 h-14 rounded-xl object-cover border border-indigo-200">
-                            <span class="text-xs font-medium text-slate-600">Invoice attached</span>
+                    <div id="invoice-preview-box" class="hidden mt-3 pt-3 border-t border-indigo-100 space-y-3">
+                        <div id="invoice-preview-list" class="flex flex-wrap gap-2.5"></div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="invoice-count-label" class="text-xs font-medium text-slate-600">0 files attached</span>
+                            <button type="button" id="ai-scan-btn" onclick="extractInvoiceWithAI()" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span id="ai-scan-text">Auto-Fill with AI</span>
+                            </button>
                         </div>
-                        <button type="button" id="ai-scan-btn" onclick="extractInvoiceWithAI()" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                            <span id="ai-scan-text">Auto-Fill with AI</span>
-                        </button>
                     </div>
                 </div>
 
-                <!-- Product Name -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Product / Item Name *</label>
-                    <input type="text" id="prod-name" required placeholder="e.g., Samsung Washing Machine, Plumber Bill, Sofa" 
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                    <input type="text" id="prod-name" required placeholder="e.g., Samsung Washing Machine, Dining Chair" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                 </div>
 
-                <!-- Category & Store -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-                        <select id="prod-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <select id="prod-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-indigo-500">
                             <option value="Appliances">Appliances</option>
                             <option value="Electronics">Electronics</option>
                             <option value="Furniture & Decor">Furniture & Decor</option>
@@ -299,59 +296,96 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Store / Vendor</label>
-                        <input type="text" id="prod-store" placeholder="e.g., Amazon, Croma, Local Store" 
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <input type="text" id="prod-store" placeholder="e.g., Amazon, Croma, Local Shop" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
                 <!-- Warranty Toggle -->
-                <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <div class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200/80">
                     <div>
                         <p class="text-sm font-semibold text-slate-800">Has Warranty Coverage?</p>
-                        <p class="text-xs text-slate-500">Turn off for general bills or out-of-warranty items</p>
+                        <p class="text-xs text-slate-500">Turn off for out-of-warranty products or plain bills</p>
                     </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="prod-has-warranty" checked onchange="toggleWarrantyDates()" class="sr-only peer">
-                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                    </label>
+                    <input type="checkbox" id="prod-has-warranty" checked onchange="toggleWarrantyDates()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
                 </div>
 
                 <!-- Start & End Dates -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1" id="start-date-label">Purchase / Warranty Start *</label>
-                        <input type="date" id="prod-start-date" required 
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <label id="start-date-label" class="block text-xs font-semibold text-slate-700 mb-1">Warranty Start / Purchase Date *</label>
+                        <input type="date" id="prod-start-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
-                    <div id="end-date-wrapper">
+                    <div id="end-date-container">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Warranty End Date *</label>
-                        <input type="date" id="prod-end-date" required 
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <input type="date" id="prod-end-date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
-                <!-- Price & Notes -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Price / Amount</label>
-                        <input type="text" id="prod-price" placeholder="e.g., ₹24,999" 
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Amount / Price (Optional)</label>
+                        <input type="text" id="prod-price" placeholder="e.g., ₹24,999 or $350" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
-                    <div class="sm:col-span-2">
+                    <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Serial No.</label>
-                        <input type="text" id="prod-notes" placeholder="e.g., Extended 2yr motor warranty" 
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                        <input type="text" id="prod-notes" placeholder="e.g., Extended 2-yr plan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
-                <!-- Submit Actions -->
-                <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-all">
-                        Save to Vault
-                    </button>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" id="product-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Save to Vault</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1B: EDIT SAVED AI MEMORY ITEM        -->
+    <!-- ========================================== -->
+    <div id="memory-edit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-100 my-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900">Edit Item Location</h3>
+                <button onclick="closeMemoryEditModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="memory-edit-form" onsubmit="saveEditedMemory(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="edit-mem-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+                    <input type="text" id="edit-mem-item" required placeholder="e.g., Spare House Keys" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Where Is It Kept? *</label>
+                    <input type="text" id="edit-mem-location" required placeholder="e.g., TV Cabinet Top Drawer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Quantity (Optional)</label>
+                    <input type="text" id="edit-mem-notes" placeholder="e.g., Inside blue pouch" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <!-- Photo Management inside Memory Edit (Multiple Photos) -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-700">Location Photos</span>
+                        <label class="cursor-pointer bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors">
+                            <span id="edit-mem-photo-btn-label">+ Add Photos</span>
+                            <input type="file" id="edit-mem-photo-input" accept="image/*" multiple class="hidden" onchange="handleEditMemoryPhotoSelect(event)">
+                        </label>
+                    </div>
+                    <div id="edit-mem-photo-preview-box" class="hidden mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap gap-2.5">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeMemoryEditModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Save Changes</button>
                 </div>
             </form>
         </div>
@@ -363,106 +397,120 @@
     <div id="image-modal" onclick="closeImageModal()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
         <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-                <h4 id="image-modal-title" class="font-bold text-slate-800 text-sm">Attachment Preview</h4>
+                <div class="flex items-center gap-2.5">
+                    <h4 id="image-modal-title" class="font-bold text-slate-800 text-sm">Attachment Preview</h4>
+                    <span id="image-modal-counter" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">1 / 1</span>
+                </div>
                 <button onclick="closeImageModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-4 bg-slate-100 flex items-center justify-center max-h-[75vh] overflow-auto">
+            <div class="relative p-4 bg-slate-100 flex items-center justify-center min-h-[300px] max-h-[75vh] overflow-auto">
+                <button id="image-modal-prev" onclick="navigateImageModal(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all z-10">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
                 <img id="image-modal-src" src="" alt="Full view" class="max-w-full max-h-[68vh] rounded-xl object-contain shadow-sm">
+                <iframe id="image-modal-pdf" src="" title="PDF Preview" class="hidden w-full h-[68vh] rounded-xl border border-slate-200 bg-white shadow-sm"></iframe>
+                <button id="image-modal-next" onclick="navigateImageModal(1)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition-all z-10">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
             </div>
+            <div id="image-modal-thumbs" class="hidden px-4 py-2.5 bg-white border-t border-slate-100 flex items-center justify-center gap-2 overflow-x-auto"></div>
         </div>
     </div>
 
     <!-- ========================================== -->
     <!-- MODAL 3: GOOGLE SHEETS & DRIVE SYNC SETUP  -->
     <!-- ========================================== -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 my-8">
+    <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-100 my-auto">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+                        <i data-lucide="sheet" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Family Cloud Sync</h3>
-                        <p class="text-xs text-slate-500">Connect your isolated Google Sheet, Drive & Gemini Key</p>
+                        <h3 class="text-lg font-bold text-slate-900 leading-tight">Google Sheets & Drive Sync</h3>
+                        <p class="text-xs text-slate-500">100% isolated to your dedicated HomeVault Sheet</p>
                     </div>
                 </div>
-                <button onclick="closeSettingsModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
+                <button onclick="closeCloudSettingsModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form onsubmit="saveCloudSettings(event)" class="mt-5 space-y-4">
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1">
-                    <p class="font-semibold text-slate-800">How isolation works:</p>
-                    <p>This connects <strong>only</strong> to the new Google Sheet & Drive folder you assign to HomeVault—your existing 2 spreadsheets remain completely untouched.</p>
+            <form onsubmit="saveCloudSettings(event)" class="space-y-4 mt-4">
+                <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1">
+                    <p class="font-semibold">Safe & Isolated Storage</p>
+                    <p class="text-emerald-800/90 leading-relaxed">Your items save to your new <strong>HomeVault Google Sheet</strong>, and photos/invoices upload directly into your dedicated <strong>HomeVault_Files Drive folder</strong> without touching any other spreadsheets.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
-                    <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec" 
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                    <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Family Secret Code (matches your script)</label>
-                    <input type="password" id="cfg-family-code" placeholder="e.g., 1234" 
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Family Secret Code</label>
+                        <input type="password" id="cfg-family-code" placeholder="e.g., 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key (Optional)</label>
+                        <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key (for self-hosting outside preview)</label>
-                    <input type="password" id="cfg-gemini-key" placeholder="AIzaSy... (Leave blank inside preview)" 
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
-                    <p class="text-[11px] text-slate-400 mt-1">Get a free key from Google AI Studio when hosting on your own domain.</p>
-                </div>
-
-                <div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
-                    <button type="button" onclick="syncFromGoogleSheet(true)" class="px-3.5 py-2 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="syncFromGoogleSheet(true)" id="manual-sync-btn" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         <span>Sync Now</span>
                     </button>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                            Cancel
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-all">
-                            Save & Connect
-                        </button>
+                        <button type="button" onclick="closeCloudSettingsModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Save & Connect</button>
                     </div>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">Saved!</span>
+    </div>
 
-    <!-- ========================================== -->
-    <!-- JAVASCRIPT LOGIC & GEMINI AI INTEGRATION   -->
-    <!-- ========================================== -->
     <script>
-        const defaultApiKey = ""; // Provided automatically at runtime
-
-        // Cloud configuration stored locally on each family device
-        let cloudConfig = JSON.parse(localStorage.getItem('homevault_cloud_config') || '{}');
-
-        function getActiveGeminiKey() {
-            return (cloudConfig.geminiKey && cloudConfig.geminiKey.trim() !== '') ? cloudConfig.geminiKey.trim() : defaultApiKey;
+        // ------------------------------------------
+        // 1. INITIAL MOCK STATE & HELPERS
+        // ------------------------------------------
+        function normalizeMediaArray(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) return val.filter(Boolean);
+            if (typeof val === 'string') {
+                const trimmed = val.trim();
+                if (!trimmed) return [];
+                if (trimmed.startsWith('[')) {
+                    try {
+                        const parsed = JSON.parse(trimmed);
+                        return Array.isArray(parsed) ? parsed.filter(Boolean) : [trimmed];
+                    } catch (e) {
+                        return [trimmed];
+                    }
+                }
+                return [trimmed];
+            }
+            return [];
         }
 
-        // ------------------------------------------
-        // 1. INITIAL MOCK STATE (In-Memory)
-        // ------------------------------------------
         let memories = [
             {
                 id: 'mem-1',
                 item: 'House Keys (Spare Set)',
                 location: 'TV Cabinet (Top Left Drawer)',
                 notes: 'Kept inside the small wooden bowl',
-                photo: null,
+                photos: [],
                 updatedAt: 'Today, 10:30 AM'
             },
             {
@@ -470,7 +518,7 @@
                 item: 'Passports & Birth Certificates',
                 location: 'Master Bedroom Wardrobe Locker',
                 notes: 'Blue zipper folder',
-                photo: null,
+                photos: [],
                 updatedAt: '2 days ago'
             },
             {
@@ -478,7 +526,7 @@
                 item: 'Spare AA & AAA Batteries',
                 location: 'Kitchen Utility Drawer #2',
                 notes: '6 AA and 4 AAA left in pack',
-                photo: null,
+                photos: [],
                 updatedAt: 'Last week'
             }
         ];
@@ -494,7 +542,7 @@
                 endDate: '2027-11-15',
                 price: '₹1,15,000',
                 notes: '2-year comprehensive warranty',
-                invoiceImg: null
+                invoiceImgs: []
             },
             {
                 id: 'prod-2',
@@ -506,7 +554,7 @@
                 endDate: '2026-12-10',
                 price: '₹34,500',
                 notes: 'Expiring soon — check drum cleaning service',
-                invoiceImg: null
+                invoiceImgs: []
             },
             {
                 id: 'prod-3',
@@ -518,179 +566,79 @@
                 endDate: '',
                 price: '₹48,000',
                 notes: 'Out of warranty — invoice kept for resale/insurance',
-                invoiceImg: null
+                invoiceImgs: []
             }
         ];
 
         let currentWarrantyFilter = 'all';
-        let pendingMemoryPhotoBase64 = null;
-        let pendingInvoiceBase64 = null;
+        let pendingMemoryPhotosBase64 = [];
+        let pendingEditMemoryPhotos = [];
+        let pendingInvoicesBase64 = [];
+        let galleryModalImages = [];
+        let galleryModalIndex = 0;
         let recognition = null;
         let isRecording = false;
+
+        // Cloud Sync Configuration (persisted in localStorage)
+        let cloudConfig = {
+            scriptUrl: localStorage.getItem('hv_script_url') || '',
+            familyCode: localStorage.getItem('hv_family_code') || '1234',
+            geminiKey: localStorage.getItem('hv_gemini_key') || ''
+        };
 
         // ------------------------------------------
         // 2. INITIALIZATION & NAVIGATION
         // ------------------------------------------
-        window.onload = function() {
+        window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            updateSyncIndicator();
+            setupSpeechRecognition();
+            updateCloudStatusUI();
+            renderMemories();
+            renderWarranties();
             if (cloudConfig.scriptUrl) {
                 syncFromGoogleSheet(false);
-            } else {
-                renderMemories();
-                renderWarranties();
             }
-            setupSpeechRecognition();
-        };
-
-        function updateSyncIndicator() {
-            const dot = document.getElementById('sync-status-dot');
-            if (!dot) return;
-            if (cloudConfig.scriptUrl) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                dot.title = 'Connected to Google Sheets & Drive';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                dot.title = 'Local Demo Mode (Click to connect Google Drive)';
-            }
-        }
-
-        function openSettingsModal() {
-            document.getElementById('cfg-script-url').value = cloudConfig.scriptUrl || '';
-            document.getElementById('cfg-family-code').value = cloudConfig.familyCode || '';
-            document.getElementById('cfg-gemini-key').value = cloudConfig.geminiKey || '';
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        function saveCloudSettings(e) {
-            e.preventDefault();
-            cloudConfig = {
-                scriptUrl: document.getElementById('cfg-script-url').value.trim(),
-                familyCode: document.getElementById('cfg-family-code').value.trim(),
-                geminiKey: document.getElementById('cfg-gemini-key').value.trim()
-            };
-            localStorage.setItem('homevault_cloud_config', JSON.stringify(cloudConfig));
-            updateSyncIndicator();
-            closeSettingsModal();
-            if (cloudConfig.scriptUrl) {
-                syncFromGoogleSheet(true);
-            } else {
-                showToast('Settings saved (Local Mode)');
-            }
-        }
-
-        async function syncFromGoogleSheet(showNotification = true) {
-            if (!cloudConfig.scriptUrl) {
-                if (showNotification) showToast('Enter your Google Apps Script URL first.', 'error');
-                return;
-            }
-            try {
-                if (showNotification) showToast('Syncing with Google Sheet...');
-                const url = `${cloudConfig.scriptUrl}?code=${encodeURIComponent(cloudConfig.familyCode || '')}`;
-                const res = await fetch(url);
-                const data = await res.json();
-                if (data.status === 'success') {
-                    memories = data.memories || [];
-                    products = data.products || [];
-                    renderMemories();
-                    renderWarranties();
-                    if (showNotification) showToast('Synced with Google Drive & Sheets!');
-                } else {
-                    showToast(data.message || 'Sync error', 'error');
-                }
-            } catch (err) {
-                console.error(err);
-                if (showNotification) showToast('Failed to reach Google Sheet. Check URL & permissions.', 'error');
-            }
-        }
-
-        async function pushToGoogleSheet(action, payloadObj) {
-            if (!cloudConfig.scriptUrl) return null;
-            try {
-                const res = await fetch(cloudConfig.scriptUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: action,
-                        code: cloudConfig.familyCode || '',
-                        ...payloadObj
-                    })
-                });
-                return await res.json();
-            } catch (err) {
-                console.error('Sheet sync error:', err);
-                showToast('Saved locally, but Google Drive sync failed.', 'error');
-                return null;
-            }
-        }
-
-        function compressImageBase64(dataUrl, maxWidth = 1024, quality = 0.8) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxWidth) {
-                        h = Math.round((h * maxWidth) / w);
-                        w = maxWidth;
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', quality));
-                };
-                img.onerror = () => resolve(dataUrl);
-                img.src = dataUrl;
-            });
-        }
+        });
 
         function switchTab(tab) {
-            const memSection = document.getElementById('section-memory');
-            const warSection = document.getElementById('section-warranties');
-            const memTab = document.getElementById('tab-memory');
-            const warTab = document.getElementById('tab-warranties');
+            const memSec = document.getElementById('section-memory');
+            const warSec = document.getElementById('section-warranty');
+            const memBtn = document.getElementById('tab-btn-memory');
+            const warBtn = document.getElementById('tab-btn-warranty');
 
             if (tab === 'memory') {
-                memSection.classList.remove('hidden');
-                warSection.classList.add('hidden');
-                memTab.className = 'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
-                warTab.className = 'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                memSec.classList.remove('hidden');
+                warSec.classList.add('hidden');
+                memBtn.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-xs';
+                warBtn.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
             } else {
-                memSection.classList.add('hidden');
-                warSection.classList.remove('hidden');
-                warTab.className = 'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
-                memTab.className = 'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                warSec.classList.remove('hidden');
+                memSec.classList.add('hidden');
+                warBtn.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-600 shadow-xs';
+                memBtn.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
             }
         }
 
         // ------------------------------------------
-        // 3. GEMINI API HELPER WITH BACKOFF
+        // 3. GEMINI API HELPER (WITH RETRY BACKOFF)
         // ------------------------------------------
         async function callGeminiAPI(payload) {
-            const activeKey = getActiveGeminiKey();
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeKey}`;
+            const apiKey = cloudConfig.geminiKey || "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
             const delays = [1000, 2000, 4000];
 
             for (let attempt = 0; attempt <= delays.length; attempt++) {
                 try {
-                    const response = await fetch(url, {
+                    const response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-                    const data = await response.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) return text;
-                    throw new Error('Empty AI response');
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty AI response');
+                    return text;
                 } catch (err) {
                     if (attempt === delays.length) throw err;
                     await new Promise(res => setTimeout(res, delays[attempt]));
@@ -699,37 +647,63 @@
         }
 
         // ------------------------------------------
-        // 4. AI MEMORY ASSISTANT LOGIC
+        // 4. AI MEMORY ASSISTANT LOGIC (MULTI-PHOTO)
         // ------------------------------------------
-        function fillPrompt(text) {
+        function fillMemoryPrompt(text) {
             const input = document.getElementById('memory-input');
             input.value = text;
             input.focus();
         }
 
         function handleMemoryPhotoSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                pendingMemoryPhotoBase64 = e.target.result;
-                document.getElementById('memory-photo-preview').src = pendingMemoryPhotoBase64;
-                document.getElementById('memory-photo-preview-container').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    pendingMemoryPhotosBase64.push(e.target.result);
+                    renderPendingMemoryPhotos();
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function renderPendingMemoryPhotos() {
+            const container = document.getElementById('memory-photo-preview-container');
+            if (!pendingMemoryPhotosBase64.length) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = pendingMemoryPhotosBase64.map((src, idx) => `
+                <div class="relative inline-block">
+                    <img src="${src}" alt="Item location preview ${idx + 1}" class="h-20 w-20 object-cover rounded-xl border border-slate-300 shadow-xs">
+                    <button onclick="removePendingMemoryPhoto(${idx})" type="button" class="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-red-600 transition-colors shadow-sm">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function removePendingMemoryPhoto(index) {
+            pendingMemoryPhotosBase64.splice(index, 1);
+            renderPendingMemoryPhotos();
         }
 
         function clearMemoryPhoto() {
-            pendingMemoryPhotoBase64 = null;
+            pendingMemoryPhotosBase64 = [];
             document.getElementById('memory-photo-input').value = '';
-            document.getElementById('memory-photo-preview-container').classList.add('hidden');
+            renderPendingMemoryPhotos();
         }
 
         async function processMemoryPrompt() {
             const inputEl = document.getElementById('memory-input');
             const userText = inputEl.value.trim();
-            if (!userText && !pendingMemoryPhotoBase64) {
-                showToast('Please type or speak something first.', 'error');
+            if (!userText && pendingMemoryPhotosBase64.length === 0) {
+                showToast('Please type where you kept an item or ask a question.', 'error');
                 return;
             }
 
@@ -739,148 +713,154 @@
             btnText.textContent = 'Thinking...';
 
             try {
-                // Prepare current memory context for AI
-                const memoryContext = memories.map(m => ({
-                    id: m.id,
-                    item: m.item,
-                    location: m.location,
-                    notes: m.notes,
-                    updatedAt: m.updatedAt,
-                    hasPhoto: !!m.photo
-                }));
+                const systemPrompt = `You are HomeVault AI, a warm and helpful household memory assistant.
+Current saved household items (JSON):
+${JSON.stringify(memories.map(m => ({ id: m.id, item: m.item, location: m.location, notes: m.notes, updatedAt: m.updatedAt, photoCount: normalizeMediaArray(m.photos || m.photo).length })))}
 
-                const systemInstruction = `You are HomeVault AI, a warm, smart household memory assistant.
-The user will either:
-1. Tell you they are storing/keeping/putting an item somewhere (intent: "STORE").
-2. Ask if we have an item or where an item is located (intent: "QUERY").
+Analyze the user's message and any attached photos. Decide whether the user is:
+1. "STORE": Telling you where they kept/placed/stored an item (e.g., "I am keeping house keys in TV cabinet", "Put passport in locker").
+2. "QUERY": Asking if we have something or where an item is kept (e.g., "Where are my house keys?", "Do we have batteries?").
 
-Analyze the user's message (and attached image if provided) alongside the existing saved household items:
-${JSON.stringify(memoryContext)}
-
-Respond ONLY with valid JSON matching this schema:
+Respond strictly in valid JSON matching this schema:
 {
   "intent": "STORE" or "QUERY",
-  "itemName": "Clean, concise name of the item (for STORE)",
-  "location": "Exact place/cabinet/room where it is kept (for STORE)",
-  "notes": "Any extra detail mentioned or seen in photo (for STORE)",
-  "matchedMemoryId": "The 'id' of the matching item from existing household items if found (for QUERY or updating STORE), otherwise empty string",
-  "replyMessage": "Natural, friendly response. If QUERY and found, say e.g. 'Last time you mentioned, the house keys are in the TV cabinet.' If not found, politely say you don't have a record of it yet. If STORE, confirm clearly where you saved it."
+  "itemName": "Clean name of the item (for STORE)",
+  "location": "Specific place/cabinet/room where it is kept (for STORE)",
+  "notes": "Any extra details or quantity mentioned",
+  "matchedId": "The exact 'id' from the saved items list if updating an existing item or answering a QUERY about a saved item, otherwise empty string",
+  "reply": "Friendly, natural response to the user. If STORE, confirm where it was saved. If QUERY, answer clearly with the location and when it was last seen (or politely say we don't have a record of it yet)."
 }`;
 
-                const parts = [{ text: userText || "Remember where I placed this item shown in the photo." }];
-                if (pendingMemoryPhotoBase64) {
-                    const base64Data = pendingMemoryPhotoBase64.split(',')[1];
-                    const mimeType = pendingMemoryPhotoBase64.split(';')[0].split(':')[1];
-                    parts.push({
-                        inlineData: { mimeType: mimeType, data: base64Data }
-                    });
+                const parts = [{ text: userText || "Remember this item location from the photos." }];
+                for (const photoDataUrl of pendingMemoryPhotosBase64) {
+                    const mimeType = photoDataUrl.split(';')[0].split(':')[1];
+                    const base64Data = photoDataUrl.split(',')[1];
+                    parts.push({ inlineData: { mimeType, data: base64Data } });
                 }
 
-                const payload = {
-                    contents: [{ role: 'user', parts: parts }],
-                    systemInstruction: { parts: [{ text: systemInstruction }] },
-                    generationConfig: {
-                        responseMimeType: "application/json"
-                    }
-                };
+                const rawResponse = await callGeminiAPI({
+                    contents: [{ role: 'user', parts }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: 'application/json' }
+                });
 
-                const rawJson = await callGeminiAPI(payload);
-                const aiData = JSON.parse(rawJson);
+                const result = JSON.parse(rawResponse);
+                const nowStr = 'Just now (' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')';
+                let displayPhotos = [];
 
-                // Display AI reply
-                const responseBox = document.getElementById('ai-response-box');
-                const responseText = document.getElementById('ai-response-text');
-                const photoWrap = document.getElementById('ai-response-photo-wrap');
-                const photoImg = document.getElementById('ai-response-photo');
+                const compressedPendingPhotos = [];
+                for (const rawPhoto of pendingMemoryPhotosBase64) {
+                    compressedPendingPhotos.push(await compressImageBase64(rawPhoto));
+                }
 
-                responseText.textContent = aiData.replyMessage;
-                responseBox.classList.remove('hidden');
-                photoWrap.classList.add('hidden');
-
-                if (aiData.intent === 'STORE' && aiData.itemName && aiData.location) {
-                    const existingIndex = memories.findIndex(m => 
-                        m.id === aiData.matchedMemoryId || 
-                        m.item.toLowerCase() === aiData.itemName.toLowerCase()
-                    );
-
-                    const nowLabel = 'Just now';
-                    const newMemoryObj = {
-                        id: existingIndex >= 0 ? memories[existingIndex].id : 'mem-' + Date.now(),
-                        item: aiData.itemName,
-                        location: aiData.location,
-                        notes: aiData.notes || (existingIndex >= 0 ? memories[existingIndex].notes : ''),
-                        photo: pendingMemoryPhotoBase64 || (existingIndex >= 0 ? memories[existingIndex].photo : null),
-                        updatedAt: nowLabel
-                    };
-
+                if (result.intent === 'STORE' && result.itemName && result.location) {
+                    const existingIndex = memories.findIndex(m => m.id === result.matchedId || m.item.toLowerCase() === result.itemName.toLowerCase());
+                    let savedMemObj = null;
                     if (existingIndex >= 0) {
-                        memories[existingIndex] = newMemoryObj;
+                        const existingPhotos = normalizeMediaArray(memories[existingIndex].photos || memories[existingIndex].photo);
+                        memories[existingIndex].location = result.location;
+                        memories[existingIndex].notes = result.notes || memories[existingIndex].notes;
+                        memories[existingIndex].updatedAt = nowStr;
+                        memories[existingIndex].photos = [...existingPhotos, ...compressedPendingPhotos];
+                        displayPhotos = memories[existingIndex].photos;
+                        savedMemObj = memories[existingIndex];
                     } else {
-                        memories.unshift(newMemoryObj);
+                        savedMemObj = {
+                            id: 'mem-' + Date.now(),
+                            item: result.itemName,
+                            location: result.location,
+                            notes: result.notes || '',
+                            photos: compressedPendingPhotos,
+                            updatedAt: nowStr
+                        };
+                        memories.unshift(savedMemObj);
+                        displayPhotos = compressedPendingPhotos;
                     }
-
                     renderMemories();
-                    inputEl.value = '';
-                    clearMemoryPhoto();
-                    showToast(`Saved: ${aiData.itemName} → ${aiData.location}`);
+                    showToast('Location saved to Home Memory!');
 
-                    // Sync to Google Sheet & Drive in background
-                    if (cloudConfig.scriptUrl) {
-                        const toSync = { ...newMemoryObj };
-                        if (toSync.photo && toSync.photo.startsWith('data:image')) {
-                            toSync.photo = await compressImageBase64(toSync.photo);
-                        }
-                        const syncRes = await pushToGoogleSheet('saveMemory', { data: toSync });
-                        if (syncRes && syncRes.photoUrl) {
-                            newMemoryObj.photo = syncRes.photoUrl;
+                    if (cloudConfig.scriptUrl && savedMemObj) {
+                        const syncRes = await pushToGoogleSheet('saveMemory', { data: savedMemObj });
+                        if (syncRes && syncRes.photoUrls) {
+                            savedMemObj.photos = normalizeMediaArray(syncRes.photoUrls);
+                            renderMemories();
+                        } else if (syncRes && syncRes.photoUrl) {
+                            savedMemObj.photos = normalizeMediaArray(syncRes.photoUrl);
                             renderMemories();
                         }
                     }
-                } else if (aiData.intent === 'QUERY' && aiData.matchedMemoryId) {
-                    const matched = memories.find(m => m.id === aiData.matchedMemoryId);
-                    if (matched && matched.photo) {
-                        photoImg.src = matched.photo;
-                        photoWrap.classList.remove('hidden');
+                } else if (result.intent === 'QUERY' && result.matchedId) {
+                    const matched = memories.find(m => m.id === result.matchedId);
+                    if (matched) {
+                        displayPhotos = normalizeMediaArray(matched.photos || matched.photo);
                     }
                 }
 
+                const respBox = document.getElementById('ai-response-box');
+                const respText = document.getElementById('ai-response-text');
+                const photoWrap = document.getElementById('ai-response-photo-wrap');
+                const photosGrid = document.getElementById('ai-response-photos-grid');
+
+                respText.textContent = result.reply;
+                if (displayPhotos.length > 0) {
+                    window._lastAiResponsePhotos = displayPhotos;
+                    photosGrid.innerHTML = displayPhotos.map((src, idx) => `
+                        <img src="${src}" onclick="openGalleryModal(window._lastAiResponsePhotos, ${idx}, 'Saved Item Location')" alt="Memory photo ${idx + 1}" class="h-28 sm:h-36 rounded-xl object-cover border border-indigo-200 cursor-pointer hover:opacity-95 shadow-xs">
+                    `).join('');
+                    photoWrap.classList.remove('hidden');
+                } else {
+                    photosGrid.innerHTML = '';
+                    photoWrap.classList.add('hidden');
+                }
+                respBox.classList.remove('hidden');
+
+                inputEl.value = '';
+                clearMemoryPhoto();
+
             } catch (error) {
                 console.error(error);
-                showToast('Could not connect to AI right now. Please try again.', 'error');
+                showToast('Could not reach AI right now. Please try again.', 'error');
             } finally {
                 btn.disabled = false;
                 btnText.textContent = 'Ask / Save';
-                lucide.createIcons();
             }
         }
 
         function renderMemories() {
             const grid = document.getElementById('memory-grid');
-            const search = document.getElementById('memory-search').value.toLowerCase().trim();
-            const filtered = memories.filter(m => 
-                m.item.toLowerCase().includes(search) || 
-                m.location.toLowerCase().includes(search) ||
-                (m.notes && m.notes.toLowerCase().includes(search))
+            const query = document.getElementById('memory-search').value.toLowerCase().trim();
+            const filtered = memories.filter(m =>
+                m.item.toLowerCase().includes(query) ||
+                m.location.toLowerCase().includes(query) ||
+                (m.notes && m.notes.toLowerCase().includes(query))
             );
 
             document.getElementById('memory-count').textContent = filtered.length;
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
-                        <p class="text-slate-500 text-sm">No saved item locations found. Tell the AI above where you placed something!</p>
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+                        <p class="text-slate-500 text-sm">No saved item locations match your search.</p>
                     </div>`;
                 return;
             }
 
-            grid.innerHTML = filtered.map(m => `
+            grid.innerHTML = filtered.map(m => {
+                const memPhotos = normalizeMediaArray(m.photos || m.photo);
+                const photoCount = memPhotos.length;
+                return `
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-3">
                     <div>
                         <div class="flex items-start justify-between gap-2">
                             <h4 class="font-bold text-slate-900 text-base">${escapeHtml(m.item)}</h4>
-                            <button onclick="deleteMemory('${m.id}')" title="Delete memory" class="text-slate-400 hover:text-red-500 p-1 rounded-lg transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openMemoryEditModal('${m.id}')" title="Edit memory" class="text-slate-400 hover:text-indigo-600 p-1.5 rounded-lg hover:bg-indigo-50 transition-colors">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteMemory('${m.id}')" title="Delete memory" class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
                             <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
@@ -889,53 +869,68 @@ Respond ONLY with valid JSON matching this schema:
                         ${m.notes ? `<p class="text-xs text-slate-500 mt-2.5">${escapeHtml(m.notes)}</p>` : ''}
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
                         <span class="text-[11px] text-slate-400 flex items-center gap-1">
                             <i data-lucide="clock" class="w-3 h-3"></i>
                             ${escapeHtml(m.updatedAt)}
                         </span>
 
-                        ${m.photo ? `
-                            <button onclick="openImageModal('${m.photo}', '${escapeHtml(m.item)} — ${escapeHtml(m.location)}')" class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50/60 px-2.5 py-1 rounded-lg">
-                                <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                                <span>View Photo</span>
-                            </button>
-                        ` : `
-                            <label class="cursor-pointer flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-1.5">
+                            ${photoCount > 0 ? `
+                                <button onclick="openMemoryGallery('${m.id}', 0)" class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 px-2.5 py-1 rounded-lg">
+                                    <i data-lucide="images" class="w-3.5 h-3.5"></i>
+                                    <span>View ${photoCount} ${photoCount === 1 ? 'Photo' : 'Photos'}</span>
+                                </button>
+                            ` : ''}
+                            <label title="Add one or more photos" class="cursor-pointer flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-lg transition-colors">
                                 <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                                <span>Add Photo</span>
-                                <input type="file" accept="image/*" class="hidden" onchange="attachPhotoToExistingMemory(event, '${m.id}')">
+                                <span>+ Add</span>
+                                <input type="file" accept="image/*" multiple class="hidden" onchange="attachPhotoToExistingMemory(event, '${m.id}')">
                             </label>
-                        `}
+                        </div>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
 
             lucide.createIcons();
         }
 
-        function attachPhotoToExistingMemory(event, memId) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                const idx = memories.findIndex(m => m.id === memId);
-                if (idx >= 0) {
-                    const compressed = await compressImageBase64(e.target.result);
-                    memories[idx].photo = compressed;
-                    renderMemories();
-                    showToast('Photo attached to memory!');
+        function openMemoryGallery(memId, startIndex = 0) {
+            const m = memories.find(item => item.id === memId);
+            if (!m) return;
+            const list = normalizeMediaArray(m.photos || m.photo);
+            if (!list.length) return;
+            openGalleryModal(list, startIndex, `${m.item} — ${m.location}`);
+        }
 
-                    if (cloudConfig.scriptUrl) {
-                        const syncRes = await pushToGoogleSheet('saveMemory', { data: memories[idx] });
-                        if (syncRes && syncRes.photoUrl) {
-                            memories[idx].photo = syncRes.photoUrl;
-                            renderMemories();
-                        }
-                    }
+        async function attachPhotoToExistingMemory(event, memId) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const idx = memories.findIndex(m => m.id === memId);
+            if (idx < 0) return;
+
+            const existingPhotos = normalizeMediaArray(memories[idx].photos || memories[idx].photo);
+            const newCompressed = [];
+
+            for (const file of files) {
+                const raw = await readFileAsDataURL(file);
+                newCompressed.push(await compressImageBase64(raw));
+            }
+
+            memories[idx].photos = [...existingPhotos, ...newCompressed];
+            renderMemories();
+            showToast(`${newCompressed.length} ${newCompressed.length === 1 ? 'photo' : 'photos'} added!`);
+
+            if (cloudConfig.scriptUrl) {
+                const syncRes = await pushToGoogleSheet('saveMemory', { data: memories[idx] });
+                if (syncRes && syncRes.photoUrls) {
+                    memories[idx].photos = normalizeMediaArray(syncRes.photoUrls);
+                    renderMemories();
+                } else if (syncRes && syncRes.photoUrl) {
+                    memories[idx].photos = normalizeMediaArray(syncRes.photoUrl);
+                    renderMemories();
                 }
-            };
-            reader.readAsDataURL(file);
+            }
         }
 
         function deleteMemory(id) {
@@ -947,7 +942,107 @@ Respond ONLY with valid JSON matching this schema:
             }
         }
 
-        // Voice-to-Text Support
+        function openMemoryEditModal(memId) {
+            const mem = memories.find(m => m.id === memId);
+            if (!mem) return;
+
+            document.getElementById('edit-mem-id').value = mem.id;
+            document.getElementById('edit-mem-item').value = mem.item || '';
+            document.getElementById('edit-mem-location').value = mem.location || '';
+            document.getElementById('edit-mem-notes').value = mem.notes || '';
+            document.getElementById('edit-mem-photo-input').value = '';
+
+            pendingEditMemoryPhotos = [...normalizeMediaArray(mem.photos || mem.photo)];
+            renderEditMemoryPhotos();
+
+            document.getElementById('memory-edit-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderEditMemoryPhotos() {
+            const previewBox = document.getElementById('edit-mem-photo-preview-box');
+            if (!pendingEditMemoryPhotos.length) {
+                previewBox.classList.add('hidden');
+                previewBox.innerHTML = '';
+                return;
+            }
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = pendingEditMemoryPhotos.map((src, idx) => `
+                <div class="relative inline-block">
+                    <img src="${src}" class="w-16 h-16 rounded-xl object-cover border border-slate-300">
+                    <button type="button" onclick="removeEditMemoryPhotoAt(${idx})" title="Remove photo" class="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-red-600 transition-colors shadow-sm">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function closeMemoryEditModal() {
+            document.getElementById('memory-edit-modal').classList.add('hidden');
+        }
+
+        function handleEditMemoryPhotoSelect(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    pendingEditMemoryPhotos.push(e.target.result);
+                    renderEditMemoryPhotos();
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function removeEditMemoryPhotoAt(index) {
+            pendingEditMemoryPhotos.splice(index, 1);
+            renderEditMemoryPhotos();
+        }
+
+        async function saveEditedMemory(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-mem-id').value;
+            const idx = memories.findIndex(m => m.id === id);
+            if (idx < 0) return;
+
+            const finalPhotos = [];
+            for (const itemSrc of pendingEditMemoryPhotos) {
+                if (itemSrc && itemSrc.startsWith('data:image')) {
+                    finalPhotos.push(await compressImageBase64(itemSrc));
+                } else if (itemSrc) {
+                    finalPhotos.push(itemSrc);
+                }
+            }
+
+            const updatedObj = {
+                ...memories[idx],
+                item: document.getElementById('edit-mem-item').value.trim(),
+                location: document.getElementById('edit-mem-location').value.trim(),
+                notes: document.getElementById('edit-mem-notes').value.trim(),
+                photos: finalPhotos,
+                updatedAt: 'Edited just now'
+            };
+
+            memories[idx] = updatedObj;
+            closeMemoryEditModal();
+            renderMemories();
+            showToast('Memory updated!');
+
+            if (cloudConfig.scriptUrl) {
+                const syncRes = await pushToGoogleSheet('saveMemory', { data: updatedObj });
+                if (syncRes && syncRes.photoUrls) {
+                    memories[idx].photos = normalizeMediaArray(syncRes.photoUrls);
+                    renderMemories();
+                } else if (syncRes && syncRes.photoUrl) {
+                    memories[idx].photos = normalizeMediaArray(syncRes.photoUrl);
+                    renderMemories();
+                }
+            }
+        }
+
+        // Speech-to-Text Support
         function setupSpeechRecognition() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) return;
@@ -955,24 +1050,18 @@ Respond ONLY with valid JSON matching this schema:
             recognition.lang = 'en-US';
             recognition.interimResults = false;
 
-            recognition.onresult = function(event) {
+            recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
                 document.getElementById('memory-input').value = transcript;
                 stopRecordingUI();
-                processMemoryPrompt();
             };
-            recognition.onerror = function() {
-                stopRecordingUI();
-                showToast('Voice input stopped or unavailable.', 'error');
-            };
-            recognition.onend = function() {
-                stopRecordingUI();
-            };
+            recognition.onerror = () => stopRecordingUI();
+            recognition.onend = () => stopRecordingUI();
         }
 
         function toggleVoiceInput() {
             if (!recognition) {
-                showToast('Voice recognition is not supported in this browser.', 'error');
+                showToast('Voice input is not supported in this browser.', 'error');
                 return;
             }
             if (isRecording) {
@@ -981,8 +1070,8 @@ Respond ONLY with valid JSON matching this schema:
             } else {
                 isRecording = true;
                 const btn = document.getElementById('voice-btn');
-                btn.classList.add('text-red-600', 'bg-red-50', 'pulse-ring');
-                document.getElementById('voice-btn-label').textContent = 'Listening...';
+                btn.classList.add('recording-pulse', 'text-red-600', 'bg-red-50');
+                document.getElementById('voice-btn-text').textContent = 'Listening...';
                 recognition.start();
             }
         }
@@ -990,8 +1079,8 @@ Respond ONLY with valid JSON matching this schema:
         function stopRecordingUI() {
             isRecording = false;
             const btn = document.getElementById('voice-btn');
-            btn.classList.remove('text-red-600', 'bg-red-50', 'pulse-ring');
-            document.getElementById('voice-btn-label').textContent = 'Speak';
+            btn.classList.remove('recording-pulse', 'text-red-600', 'bg-red-50');
+            document.getElementById('voice-btn-text').textContent = 'Speak';
         }
 
         // ------------------------------------------
@@ -999,7 +1088,12 @@ Respond ONLY with valid JSON matching this schema:
         // ------------------------------------------
         function getWarrantyStatus(product) {
             if (!product.hasWarranty || !product.endDate) {
-                return { code: 'out', label: 'Out of Warranty / Bill', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', daysText: 'Receipt stored' };
+                return {
+                    type: 'expired',
+                    label: 'No Warranty / Bill Only',
+                    badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+                    daysText: 'Stored for bill/record keeping'
+                };
             }
             const today = new Date();
             today.setHours(0, 0, 0, 0);
@@ -1007,54 +1101,83 @@ Respond ONLY with valid JSON matching this schema:
             const diffDays = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
 
             if (diffDays < 0) {
-                return { code: 'out', label: 'Expired', badgeClass: 'bg-red-50 text-red-600 border-red-200', daysText: `Ended ${Math.abs(diffDays)}d ago` };
-            } else if (diffDays <= 60) {
-                return { code: 'expiring', label: 'Expiring Soon', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200', daysText: `${diffDays} days left` };
+                return {
+                    type: 'expired',
+                    label: 'Out of Warranty',
+                    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+                    daysText: `Expired ${Math.abs(diffDays)} days ago`
+                };
+            } else if (diffDays <= 45) {
+                return {
+                    type: 'expiring',
+                    label: 'Expiring Soon',
+                    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+                    daysText: `${diffDays} days remaining`
+                };
             } else {
-                return { code: 'active', label: 'In Warranty', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200', daysText: `${diffDays} days left` };
+                return {
+                    type: 'active',
+                    label: 'In Warranty',
+                    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    daysText: `${diffDays} days remaining`
+                };
             }
         }
 
         function setWarrantyFilter(filter) {
             currentWarrantyFilter = filter;
-            ['all', 'active', 'expiring', 'out'].forEach(f => {
-                const btn = document.getElementById('filter-' + f);
-                if (f === filter) {
-                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all';
-                } else {
-                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all';
-                }
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.className = 'filter-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors';
             });
+            const activeBtn = document.getElementById('filter-' + filter);
+            activeBtn.className = 'filter-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors';
             renderWarranties();
         }
 
         function renderWarranties() {
             const grid = document.getElementById('warranty-grid');
-            const search = document.getElementById('warranty-search').value.toLowerCase().trim();
+            const query = document.getElementById('warranty-search').value.toLowerCase().trim();
 
-            const filtered = products.filter(p => {
+            let countAll = 0, countActive = 0, countExpiring = 0, countExpired = 0;
+
+            const enriched = products.map(p => {
                 const status = getWarrantyStatus(p);
-                const matchesFilter = currentWarrantyFilter === 'all' || status.code === currentWarrantyFilter;
-                const matchesSearch = p.name.toLowerCase().includes(search) || 
-                                      (p.store && p.store.toLowerCase().includes(search)) ||
-                                      (p.category && p.category.toLowerCase().includes(search));
+                countAll++;
+                if (status.type === 'active') countActive++;
+                else if (status.type === 'expiring') countExpiring++;
+                else countExpired++;
+                return { ...p, status };
+            });
+
+            document.getElementById('count-all').textContent = countAll;
+            document.getElementById('count-active').textContent = countActive;
+            document.getElementById('count-expiring').textContent = countExpiring;
+            document.getElementById('count-expired').textContent = countExpired;
+
+            const filtered = enriched.filter(p => {
+                const matchesFilter = currentWarrantyFilter === 'all' || p.status.type === currentWarrantyFilter;
+                const matchesSearch = p.name.toLowerCase().includes(query) ||
+                    (p.store && p.store.toLowerCase().includes(query)) ||
+                    (p.category && p.category.toLowerCase().includes(query));
                 return matchesFilter && matchesSearch;
             });
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
-                        <p class="text-slate-500 text-sm">No products or bills match this filter.</p>
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+                        <p class="text-slate-500 text-sm">No products or bills found in this category.</p>
                     </div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(p => {
-                const status = getWarrantyStatus(p);
+                const status = p.status;
+                const invoices = normalizeMediaArray(p.invoiceImgs || p.invoiceImg);
+                const invCount = invoices.length;
                 return `
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
                     <div>
-                        <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start justify-between gap-3">
                             <div>
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(p.category)}</span>
                                 <h4 class="font-bold text-slate-900 text-base mt-0.5">${escapeHtml(p.name)}</h4>
@@ -1072,37 +1195,43 @@ Respond ONLY with valid JSON matching this schema:
                             </div>
                             <div>
                                 <span class="text-slate-400 block">${p.hasWarranty ? 'Warranty End' : 'Coverage Status'}</span>
-                                <span class="font-semibold text-slate-700 mt-0.5 block">${p.hasWarranty && p.endDate ? formatDate(p.endDate) : 'No Warranty'}</span>
+                                <span class="font-semibold text-slate-700 mt-0.5 block">${p.hasWarranty ? formatDate(p.endDate) : 'No Warranty'}</span>
                             </div>
                         </div>
 
-                        <!-- Store, Price & Notes -->
+                        <!-- Meta Details -->
                         <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                             ${p.store ? `<span class="flex items-center gap-1"><i data-lucide="store" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(p.store)}</span>` : ''}
                             ${p.price ? `<span class="flex items-center gap-1 font-semibold text-slate-700"><i data-lucide="tag" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHtml(p.price)}</span>` : ''}
-                            <span class="text-indigo-600 font-medium ml-auto">${status.daysText}</span>
+                            <span class="text-indigo-600 font-medium">${status.daysText}</span>
                         </div>
-                        ${p.notes ? `<p class="text-xs text-slate-500 mt-2 bg-slate-50/70 px-2.5 py-1.5 rounded-lg">${escapeHtml(p.notes)}</p>` : ''}
+                        ${p.notes ? `<p class="text-xs text-slate-500 mt-2 italic">"${escapeHtml(p.notes)}"</p>` : ''}
                     </div>
 
-                    <!-- Footer: Invoice Action & Delete -->
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                        ${p.invoiceImg ? `
-                            <button onclick="openImageModal('${p.invoiceImg}', 'Invoice: ${escapeHtml(p.name)}')" class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl transition-colors">
-                                <i data-lucide="file-check" class="w-3.5 h-3.5"></i>
-                                <span>View Invoice / Bill</span>
-                            </button>
-                        ` : `
-                            <label class="cursor-pointer flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-xl transition-colors">
+                    <!-- Footer: Invoice Action & Edit/Delete -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5">
+                            ${invCount > 0 ? `
+                                <button onclick="openProductGallery('${p.id}', 0)" class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl transition-colors">
+                                    <i data-lucide="file-check" class="w-3.5 h-3.5"></i>
+                                    <span>View ${invCount} ${invCount === 1 ? 'Invoice' : 'Invoices'}</span>
+                                </button>
+                            ` : ''}
+                            <label title="Attach one or more invoices/bills (Images or PDF)" class="cursor-pointer flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-1.5 rounded-xl transition-colors">
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                                <span>Attach Invoice</span>
-                                <input type="file" accept="image/*" class="hidden" onchange="attachInvoiceToExisting(event, '${p.id}')">
+                                <span>${invCount > 0 ? '+ Add' : 'Attach Invoices'}</span>
+                                <input type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" onchange="attachInvoiceToExisting(event, '${p.id}')">
                             </label>
-                        `}
+                        </div>
 
-                        <button onclick="deleteProduct('${p.id}')" title="Delete record" class="text-slate-400 hover:text-red-500 p-1.5 rounded-xl hover:bg-red-50 transition-colors">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditProductModal('${p.id}')" title="Edit product / bill" class="text-slate-400 hover:text-indigo-600 p-1.5 rounded-xl hover:bg-indigo-50 transition-colors">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteProduct('${p.id}')" title="Delete record" class="text-slate-400 hover:text-red-500 p-1.5 rounded-xl hover:bg-red-50 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>`;
             }).join('');
@@ -1110,34 +1239,47 @@ Respond ONLY with valid JSON matching this schema:
             lucide.createIcons();
         }
 
-        function attachInvoiceToExisting(event, prodId) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                const idx = products.findIndex(p => p.id === prodId);
-                if (idx >= 0) {
-                    const compressed = await compressImageBase64(e.target.result);
-                    products[idx].invoiceImg = compressed;
-                    renderWarranties();
-                    showToast('Invoice attached successfully!');
+        function openProductGallery(prodId, startIndex = 0) {
+            const p = products.find(item => item.id === prodId);
+            if (!p) return;
+            const list = normalizeMediaArray(p.invoiceImgs || p.invoiceImg);
+            if (!list.length) return;
+            openGalleryModal(list, startIndex, `Invoices: ${p.name}`);
+        }
 
-                    if (cloudConfig.scriptUrl) {
-                        const syncRes = await pushToGoogleSheet('saveProduct', { data: products[idx] });
-                        if (syncRes && syncRes.invoiceUrl) {
-                            products[idx].invoiceImg = syncRes.invoiceUrl;
-                            renderWarranties();
-                        }
-                    }
+        async function attachInvoiceToExisting(event, prodId) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const idx = products.findIndex(p => p.id === prodId);
+            if (idx < 0) return;
+
+            const existing = normalizeMediaArray(products[idx].invoiceImgs || products[idx].invoiceImg);
+            const newCompressed = [];
+            for (const file of files) {
+                const raw = await readFileAsDataURL(file);
+                newCompressed.push(await compressImageBase64(raw));
+            }
+
+            products[idx].invoiceImgs = [...existing, ...newCompressed];
+            renderWarranties();
+            showToast(`${newCompressed.length} ${newCompressed.length === 1 ? 'invoice' : 'invoices'} attached!`);
+
+            if (cloudConfig.scriptUrl) {
+                const syncRes = await pushToGoogleSheet('saveProduct', { data: products[idx] });
+                if (syncRes && syncRes.invoiceUrls) {
+                    products[idx].invoiceImgs = normalizeMediaArray(syncRes.invoiceUrls);
+                    renderWarranties();
+                } else if (syncRes && syncRes.invoiceUrl) {
+                    products[idx].invoiceImgs = normalizeMediaArray(syncRes.invoiceUrl);
+                    renderWarranties();
                 }
-            };
-            reader.readAsDataURL(file);
+            }
         }
 
         function deleteProduct(id) {
             products = products.filter(p => p.id !== id);
             renderWarranties();
-            showToast('Product record deleted');
+            showToast('Item deleted from vault');
             if (cloudConfig.scriptUrl) {
                 pushToGoogleSheet('deleteProduct', { id: id });
             }
@@ -1148,12 +1290,113 @@ Respond ONLY with valid JSON matching this schema:
         // ------------------------------------------
         function openProductModal() {
             document.getElementById('product-form').reset();
-            pendingInvoiceBase64 = null;
-            document.getElementById('invoice-preview-box').classList.add('hidden');
+            document.getElementById('prod-edit-id').value = '';
+            document.getElementById('product-modal-title').textContent = 'Add Product or Bill';
+            document.getElementById('product-submit-btn').textContent = 'Save to Vault';
+            pendingInvoicesBase64 = [];
+            renderPendingInvoices();
             document.getElementById('prod-has-warranty').checked = true;
             toggleWarrantyDates();
             document.getElementById('prod-start-date').valueAsDate = new Date();
             document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function openEditProductModal(prodId) {
+            const p = products.find(item => item.id === prodId);
+            if (!p) return;
+
+            document.getElementById('product-form').reset();
+            document.getElementById('prod-edit-id').value = p.id;
+            document.getElementById('product-modal-title').textContent = 'Edit Product or Bill';
+            document.getElementById('product-submit-btn').textContent = 'Save Changes';
+
+            document.getElementById('prod-name').value = p.name || '';
+            document.getElementById('prod-category').value = p.category || 'Appliances';
+            document.getElementById('prod-store').value = p.store || '';
+            document.getElementById('prod-has-warranty').checked = Boolean(p.hasWarranty);
+            toggleWarrantyDates();
+
+            document.getElementById('prod-start-date').value = p.startDate || '';
+            if (p.hasWarranty) {
+                document.getElementById('prod-end-date').value = p.endDate || '';
+            }
+            document.getElementById('prod-price').value = p.price || '';
+            document.getElementById('prod-notes').value = p.notes || '';
+
+            pendingInvoicesBase64 = [...normalizeMediaArray(p.invoiceImgs || p.invoiceImg)];
+            renderPendingInvoices();
+
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function isPdfAttachment(src) {
+            if (!src || typeof src !== 'string') return false;
+            const lower = src.toLowerCase();
+            return lower.startsWith('data:application/pdf') || lower.includes('.pdf') || lower.includes('#pdf');
+        }
+
+        function getPdfEmbedUrl(src) {
+            if (!src) return '';
+            if (src.startsWith('data:application/pdf')) return src;
+            // Convert Google Drive uc?export=view&id=FILE_ID to Drive /preview URL so iframe renders PDF cleanly
+            const match = src.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (src.includes('drive.google.com') && match && match[1]) {
+                return `https://drive.google.com/file/d/${match[1]}/preview`;
+            }
+            return src.replace(/#pdf$/i, '');
+        }
+
+        function renderPendingInvoices() {
+            const previewBox = document.getElementById('invoice-preview-box');
+            const listEl = document.getElementById('invoice-preview-list');
+            const countLabel = document.getElementById('invoice-count-label');
+            const scanBtn = document.getElementById('ai-scan-btn');
+
+            if (!pendingInvoicesBase64.length) {
+                previewBox.classList.add('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            previewBox.classList.remove('hidden');
+            countLabel.textContent = `${pendingInvoicesBase64.length} ${pendingInvoicesBase64.length === 1 ? 'file' : 'files'} attached`;
+
+            listEl.innerHTML = pendingInvoicesBase64.map((src, idx) => {
+                const isPdf = isPdfAttachment(src);
+                return `
+                <div class="relative inline-block">
+                    ${isPdf ? `
+                        <div class="w-14 h-14 rounded-xl bg-rose-50 border border-rose-200 flex flex-col items-center justify-center text-rose-600 select-none">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                            <span class="text-[9px] font-bold mt-0.5">PDF</span>
+                        </div>
+                    ` : `
+                        <img src="${src}" class="w-14 h-14 rounded-xl object-cover border border-indigo-200">
+                    `}
+                    <button type="button" onclick="removePendingInvoiceAt(${idx})" title="Remove file" class="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-red-600 transition-colors shadow-sm">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `}).join('');
+
+            const hasLocalDataUrl = pendingInvoicesBase64.some(s => s && (s.startsWith('data:image') || s.startsWith('data:application/pdf')));
+            if (hasLocalDataUrl) {
+                scanBtn.classList.remove('hidden');
+            } else {
+                scanBtn.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function removePendingInvoiceAt(index) {
+            pendingInvoicesBase64.splice(index, 1);
+            renderPendingInvoices();
+        }
+
+        function clearProductInvoice() {
+            pendingInvoicesBase64 = [];
+            document.getElementById('invoice-file-input').value = '';
+            renderPendingInvoices();
         }
 
         function closeProductModal() {
@@ -1162,16 +1405,16 @@ Respond ONLY with valid JSON matching this schema:
 
         function toggleWarrantyDates() {
             const hasWarranty = document.getElementById('prod-has-warranty').checked;
-            const endWrapper = document.getElementById('end-date-wrapper');
+            const endContainer = document.getElementById('end-date-container');
             const endInput = document.getElementById('prod-end-date');
             const startLabel = document.getElementById('start-date-label');
 
             if (hasWarranty) {
-                endWrapper.classList.remove('opacity-40', 'pointer-events-none');
+                endContainer.classList.remove('hidden');
                 endInput.required = true;
-                startLabel.textContent = 'Purchase / Warranty Start *';
+                startLabel.textContent = 'Warranty Start Date *';
             } else {
-                endWrapper.classList.add('opacity-40', 'pointer-events-none');
+                endContainer.classList.add('hidden');
                 endInput.required = false;
                 endInput.value = '';
                 startLabel.textContent = 'Purchase / Bill Date *';
@@ -1179,84 +1422,93 @@ Respond ONLY with valid JSON matching this schema:
         }
 
         function handleInvoiceSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                pendingInvoiceBase64 = e.target.result;
-                document.getElementById('invoice-preview-img').src = pendingInvoiceBase64;
-                document.getElementById('invoice-preview-box').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    pendingInvoicesBase64.push(e.target.result);
+                    renderPendingInvoices();
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
         }
 
         async function extractInvoiceWithAI() {
-            if (!pendingInvoiceBase64) return;
+            const scannableFiles = pendingInvoicesBase64.filter(s => s && (s.startsWith('data:image') || s.startsWith('data:application/pdf')));
+            if (!scannableFiles.length) return;
             const btn = document.getElementById('ai-scan-btn');
-            const btnText = document.getElementById('ai-scan-text');
+            const textSpan = document.getElementById('ai-scan-text');
             btn.disabled = true;
-            btnText.textContent = 'Scanning...';
+            textSpan.textContent = 'Scanning...';
 
             try {
-                const base64Data = pendingInvoiceBase64.split(',')[1];
-                const mimeType = pendingInvoiceBase64.split(';')[0].split(':')[1];
-
-                const prompt = `Extract product and billing details from this invoice/receipt image.
-Return ONLY valid JSON with these keys:
+                const prompt = `Extract product and warranty details from these receipt/invoice image(s) or PDF document(s).
+Return strictly valid JSON:
 {
-  "productName": "Main product or service name",
-  "storeName": "Seller or store name",
-  "purchaseDate": "YYYY-MM-DD format if found, else empty string",
-  "warrantyEndDate": "YYYY-MM-DD if warranty duration is mentioned (calculate from purchaseDate), else empty string",
+  "name": "Product or service name",
+  "store": "Store or vendor name",
+  "category": "One of: Appliances, Electronics, Furniture & Decor, Home Repair & Bills, Other",
+  "startDate": "YYYY-MM-DD purchase date if visible, else empty string",
+  "endDate": "YYYY-MM-DD warranty end date if mentioned or calculable, else empty string",
   "price": "Total amount with currency symbol if visible",
-  "category": "One of: Appliances, Electronics, Furniture & Decor, Home Repair & Bills, Other"
+  "notes": "Serial number, model number, or warranty duration summary"
 }`;
 
-                const payload = {
+                const parts = [{ text: prompt }];
+                for (const dataUrl of scannableFiles) {
+                    const mimeType = dataUrl.split(';')[0].split(':')[1];
+                    const base64Data = dataUrl.split(',')[1];
+                    parts.push({ inlineData: { mimeType, data: base64Data } });
+                }
+
+                const raw = await callGeminiAPI({
                     contents: [{
                         role: 'user',
-                        parts: [
-                            { text: prompt },
-                            { inlineData: { mimeType: mimeType, data: base64Data } }
-                        ]
+                        parts: parts
                     }],
-                    generationConfig: { responseMimeType: "application/json" }
-                };
+                    generationConfig: { responseMimeType: 'application/json' }
+                });
 
-                const raw = await callGeminiAPI(payload);
-                const info = JSON.parse(raw);
-
-                if (info.productName) document.getElementById('prod-name').value = info.productName;
-                if (info.storeName) document.getElementById('prod-store').value = info.storeName;
-                if (info.purchaseDate) document.getElementById('prod-start-date').value = info.purchaseDate;
-                if (info.warrantyEndDate) {
+                const data = JSON.parse(raw);
+                if (data.name) document.getElementById('prod-name').value = data.name;
+                if (data.store) document.getElementById('prod-store').value = data.store;
+                if (data.category) document.getElementById('prod-category').value = data.category;
+                if (data.startDate) document.getElementById('prod-start-date').value = data.startDate;
+                if (data.endDate) {
                     document.getElementById('prod-has-warranty').checked = true;
                     toggleWarrantyDates();
-                    document.getElementById('prod-end-date').value = info.warrantyEndDate;
+                    document.getElementById('prod-end-date').value = data.endDate;
                 }
-                if (info.price) document.getElementById('prod-price').value = info.price;
-                if (info.category) document.getElementById('prod-category').value = info.category;
+                if (data.price) document.getElementById('prod-price').value = data.price;
+                if (data.notes) document.getElementById('prod-notes').value = data.notes;
 
-                showToast('Invoice details auto-filled by AI!');
+                showToast('Invoice details filled by AI!');
             } catch (err) {
                 console.error(err);
-                showToast('Could not read invoice automatically. Please fill manually.', 'error');
+                showToast('Could not read invoice automatically. Please enter manually.', 'error');
             } finally {
                 btn.disabled = false;
-                btnText.textContent = 'Auto-Fill with AI';
+                textSpan.textContent = 'Auto-Fill with AI';
             }
         }
 
         async function saveProduct(event) {
             event.preventDefault();
+            const editId = document.getElementById('prod-edit-id').value;
             const hasWarranty = document.getElementById('prod-has-warranty').checked;
-            let compressedImg = pendingInvoiceBase64;
-            if (compressedImg && compressedImg.startsWith('data:image')) {
-                compressedImg = await compressImageBase64(compressedImg);
+            const finalImgs = [];
+            for (const itemSrc of pendingInvoicesBase64) {
+                if (itemSrc && itemSrc.startsWith('data:image')) {
+                    finalImgs.push(await compressImageBase64(itemSrc));
+                } else if (itemSrc) {
+                    finalImgs.push(itemSrc);
+                }
             }
 
-            const newProd = {
-                id: 'prod-' + Date.now(),
+            const prodData = {
+                id: editId ? editId : ('prod-' + Date.now()),
                 name: document.getElementById('prod-name').value.trim(),
                 category: document.getElementById('prod-category').value,
                 store: document.getElementById('prod-store').value.trim(),
@@ -1265,41 +1517,131 @@ Return ONLY valid JSON with these keys:
                 endDate: hasWarranty ? document.getElementById('prod-end-date').value : '',
                 price: document.getElementById('prod-price').value.trim(),
                 notes: document.getElementById('prod-notes').value.trim(),
-                invoiceImg: compressedImg
+                invoiceImgs: finalImgs
             };
 
-            products.unshift(newProd);
+            if (editId) {
+                const idx = products.findIndex(p => p.id === editId);
+                if (idx >= 0) products[idx] = prodData;
+            } else {
+                products.unshift(prodData);
+            }
+
             closeProductModal();
             renderWarranties();
-            showToast('Product & bill saved to vault!');
+            showToast(editId ? 'Product & bill updated!' : 'Product & bill saved to vault!');
 
             if (cloudConfig.scriptUrl) {
-                const syncRes = await pushToGoogleSheet('saveProduct', { data: newProd });
-                if (syncRes && syncRes.invoiceUrl) {
-                    newProd.invoiceImg = syncRes.invoiceUrl;
+                const syncRes = await pushToGoogleSheet('saveProduct', { data: prodData });
+                if (syncRes && syncRes.invoiceUrls) {
+                    prodData.invoiceImgs = normalizeMediaArray(syncRes.invoiceUrls);
+                    renderWarranties();
+                } else if (syncRes && syncRes.invoiceUrl) {
+                    prodData.invoiceImgs = normalizeMediaArray(syncRes.invoiceUrl);
                     renderWarranties();
                 }
             }
         }
 
         // ------------------------------------------
-        // 7. UTILITIES (MODALS, DATES, TOASTS)
+        // 7. MODALS & UTILITIES
         // ------------------------------------------
         function openImageModal(src, title) {
-            document.getElementById('image-modal-src').src = src;
-            document.getElementById('image-modal-title').textContent = title || 'Attachment Preview';
+            openGalleryModal([src], 0, title);
+        }
+
+        function openGalleryModal(imagesList, startIndex = 0, title = 'Attachment Preview') {
+            galleryModalImages = normalizeMediaArray(imagesList);
+            if (!galleryModalImages.length) return;
+            galleryModalIndex = Math.max(0, Math.min(startIndex, galleryModalImages.length - 1));
+            document.getElementById('image-modal-title').textContent = title;
+            updateGalleryModalView();
             document.getElementById('image-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateGalleryModalView() {
+            const total = galleryModalImages.length;
+            const currentSrc = galleryModalImages[galleryModalIndex];
+            const imgEl = document.getElementById('image-modal-src');
+            const pdfEl = document.getElementById('image-modal-pdf');
+
+            if (isPdfAttachment(currentSrc)) {
+                imgEl.classList.add('hidden');
+                imgEl.src = '';
+                pdfEl.src = getPdfEmbedUrl(currentSrc);
+                pdfEl.classList.remove('hidden');
+            } else {
+                pdfEl.classList.add('hidden');
+                pdfEl.src = '';
+                imgEl.src = currentSrc;
+                imgEl.classList.remove('hidden');
+            }
+
+            const counterEl = document.getElementById('image-modal-counter');
+            const prevBtn = document.getElementById('image-modal-prev');
+            const nextBtn = document.getElementById('image-modal-next');
+            const thumbsEl = document.getElementById('image-modal-thumbs');
+
+            if (total > 1) {
+                counterEl.textContent = `${galleryModalIndex + 1} / ${total}`;
+                counterEl.classList.remove('hidden');
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+                thumbsEl.classList.remove('hidden');
+                thumbsEl.innerHTML = galleryModalImages.map((src, idx) => {
+                    const activeBorder = idx === galleryModalIndex ? 'border-indigo-600 scale-105' : 'border-transparent opacity-60 hover:opacity-100';
+                    if (isPdfAttachment(src)) {
+                        return `
+                            <div onclick="selectGalleryIndex(${idx})" class="w-12 h-12 rounded-lg bg-rose-50 text-rose-600 flex flex-col items-center justify-center cursor-pointer border-2 transition-all ${activeBorder}">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <span class="text-[8px] font-bold">PDF</span>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <img src="${src}" onclick="selectGalleryIndex(${idx})" class="w-12 h-12 rounded-lg object-cover cursor-pointer border-2 transition-all ${activeBorder}">
+                    `;
+                }).join('');
+                lucide.createIcons();
+            } else {
+                counterEl.classList.add('hidden');
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                thumbsEl.classList.add('hidden');
+            }
+        }
+
+        function navigateImageModal(step) {
+            const total = galleryModalImages.length;
+            if (total <= 1) return;
+            galleryModalIndex = (galleryModalIndex + step + total) % total;
+            updateGalleryModalView();
+        }
+
+        function selectGalleryIndex(idx) {
+            galleryModalIndex = idx;
+            updateGalleryModalView();
         }
 
         function closeImageModal() {
             document.getElementById('image-modal').classList.add('hidden');
         }
 
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
         function formatDate(dateStr) {
             if (!dateStr) return '—';
             const d = new Date(dateStr);
             if (isNaN(d)) return dateStr;
-            return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
         }
 
         function escapeHtml(str) {
@@ -1308,26 +1650,145 @@ Return ONLY valid JSON with these keys:
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/"/g, '&quot;');
         }
 
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bg = type === 'error' ? 'bg-red-600' : 'bg-slate-900';
-            toast.className = `${bg} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 transition-all transform translate-y-2 opacity-0`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
+        let toastTimer = null;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
+        // ------------------------------------------
+        // 8. GOOGLE SHEETS & DRIVE CLOUD SYNC
+        // ------------------------------------------
+        function updateCloudStatusUI() {
+            const icon = document.getElementById('cloud-status-icon');
+            const label = document.getElementById('cloud-status-label');
+            const dot = document.getElementById('cloud-status-dot');
+            if (cloudConfig.scriptUrl) {
+                icon.classList.remove('text-slate-500');
+                icon.classList.add('text-emerald-600');
+                label.textContent = 'Sheet Connected';
+                dot.classList.remove('bg-slate-300');
+                dot.classList.add('bg-emerald-500');
+            } else {
+                icon.classList.add('text-slate-500');
+                icon.classList.remove('text-emerald-600');
+                label.textContent = 'Local Only';
+                dot.classList.add('bg-slate-300');
+                dot.classList.remove('bg-emerald-500');
+            }
+        }
+
+        function openCloudSettingsModal() {
+            document.getElementById('cfg-script-url').value = cloudConfig.scriptUrl;
+            document.getElementById('cfg-family-code').value = cloudConfig.familyCode;
+            document.getElementById('cfg-gemini-key').value = cloudConfig.geminiKey;
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+
+        function closeCloudSettingsModal() {
+            document.getElementById('cloud-modal').classList.add('hidden');
+        }
+
+        function saveCloudSettings(event) {
+            event.preventDefault();
+            cloudConfig.scriptUrl = document.getElementById('cfg-script-url').value.trim();
+            cloudConfig.familyCode = document.getElementById('cfg-family-code').value.trim();
+            cloudConfig.geminiKey = document.getElementById('cfg-gemini-key').value.trim();
+
+            localStorage.setItem('hv_script_url', cloudConfig.scriptUrl);
+            localStorage.setItem('hv_family_code', cloudConfig.familyCode);
+            localStorage.setItem('hv_gemini_key', cloudConfig.geminiKey);
+
+            updateCloudStatusUI();
+            closeCloudSettingsModal();
+
+            if (cloudConfig.scriptUrl) {
+                syncFromGoogleSheet(true);
+            } else {
+                showToast('Switched to Local Browser Mode');
+            }
+        }
+
+        async function syncFromGoogleSheet(notify = false) {
+            if (!cloudConfig.scriptUrl) {
+                if (notify) showToast('Enter your Google Apps Script URL first.', 'error');
+                return;
+            }
+            const label = document.getElementById('cloud-status-label');
+            label.textContent = 'Syncing...';
+
+            try {
+                const url = `${cloudConfig.scriptUrl}?code=${encodeURIComponent(cloudConfig.familyCode)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    memories = (data.memories || []).map(m => ({
+                        ...m,
+                        photos: normalizeMediaArray(m.photos || m.photo)
+                    }));
+                    products = (data.products || []).map(p => ({
+                        ...p,
+                        invoiceImgs: normalizeMediaArray(p.invoiceImgs || p.invoiceImg)
+                    }));
+                    renderMemories();
+                    renderWarranties();
+                    if (notify) showToast('Synced with Google Drive & Sheets!');
+                } else {
+                    showToast(data.message || 'Sync error', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                if (notify) showToast('Failed to reach Google Sheet. Check URL & permissions.', 'error');
+            } finally {
+                updateCloudStatusUI();
+            }
+        }
+
+        async function pushToGoogleSheet(action, payloadObj) {
+            if (!cloudConfig.scriptUrl) return null;
+            try {
+                const res = await fetch(cloudConfig.scriptUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action,
+                        code: cloudConfig.familyCode,
+                        ...payloadObj
+                    })
+                });
+                return await res.json();
+            } catch (err) {
+                console.error('Cloud push failed:', err);
+                showToast('Saved locally, but Google Drive sync failed.', 'error');
+                return null;
+            }
+        }
+
+        function compressImageBase64(dataUrl, maxWidth = 1200, quality = 0.78) {
+            return new Promise((resolve) => {
+                if (!dataUrl || !dataUrl.startsWith('data:image')) return resolve(dataUrl);
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
             });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
         }
     </script>
 </body>
